@@ -148,7 +148,7 @@ def QueueTriggerPokemonReport(azqueue: func.QueueMessage):
     record = json.loads(body)
     id = record[0]["p_new_id"]
 
-    update_request(id, "En Proceso")
+    update_request(id, "En proceso")
 
     request_data = get_request(id)
     pokemon_type = request_data[0]["type"]
@@ -162,6 +162,8 @@ def QueueTriggerPokemonReport(azqueue: func.QueueMessage):
             sample_size = int(sample_size)
             if 0 < sample_size < len(enriched_list):
                 enriched_list = random.sample(enriched_list, sample_size)
+                print(f"Usando una muestra de {sample_size} pokemons.")
+                print(f"Lista de pokemons: {enriched_list}")
         except (ValueError, TypeError):
             logger.warning(f"sample_size inválido: {sample_size}, usando lista completa")
 
@@ -173,4 +175,4 @@ def QueueTriggerPokemonReport(azqueue: func.QueueMessage):
     blob_url = uploader.build_blob_url(blob_name)
 
     update_request(id, "Finalizado", blob_url)
-    logger.info(f"Reporte {blob_name} generado y subido correctamente.")
+    logger.info(f"Reporte {blob_name} generado y subido correctamente con un tamanio de {sample_size}.")
